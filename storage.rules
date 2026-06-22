@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBarber() {
+      return isSignedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'barber';
+    }
+
+    function isAppointmentOwner(appointmentId) {
+      return isSignedIn()
+        && firestore.get(/databases/(default)/documents/appointments/$(appointmentId)).data.clientId == request.auth.uid;
+    }
+
+    // Before/after photos: appointments/{appointmentId}/before.jpg|after.jpg
+    // Only the barber uploads photos (when marking a visit completed); the
+    // client who owns that appointment, and the barber, can view them.
+    match /appointments/{appointmentId}/{fileName} {
+      allow read: if isAppointmentOwner(appointmentId) || isBarber();
+      allow write: if isBarber()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

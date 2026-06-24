@@ -1,7 +1,6 @@
-// This is a placeholder. Replace this file by running:
-//   flutterfire configure
-// from the `/app` directory once you have a Firebase project — it generates
-// the real platform-specific options below from your project config.
+// iOS isn't registered in the `sartaroshapp` Firebase project yet. Replace
+// the `ios` options below (or regenerate this whole file via
+// `flutterfire configure`) once an iOS app is added in the console.
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
@@ -19,11 +18,11 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'REPLACE_ME',
-    appId: 'REPLACE_ME',
-    messagingSenderId: 'REPLACE_ME',
-    projectId: 'REPLACE_ME',
-    storageBucket: 'REPLACE_ME',
+    apiKey: 'AIzaSyBSVrgUzOwjHLwbwfokmsm6W9GfG-EnqVY',
+    appId: '1:448699691482:android:a9d3ea8cafa6e7b41110e3',
+    messagingSenderId: '448699691482',
+    projectId: 'sartaroshapp',
+    storageBucket: 'sartaroshapp.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

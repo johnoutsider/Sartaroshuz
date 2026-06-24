@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBarber() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'barber';
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isBarber());
+      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.role == 'client';
+      // Clients may only edit their own display name and FCM push token.
+      // visitCount/noShowCount are only ever written by Cloud Functions
+      // (Admin SDK) when the barber marks an appointment completed/no-show,
+      // so a client can't self-inflate their loyalty progress or erase a
+      // no-show record.
+      allow update: if isBarber() || (
+        isSignedIn() && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'fcmTokens'])
+      );
+    }
+
+    match /shopSettings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isBarber();
+    }
+
+    match /services/{serviceId} {
+      allow read: if isSignedIn();
+      allow write: if isBarber();
+    }
+
+    // Creation and rescheduling go through callable Cloud Functions (Admin SDK,
+    // bypasses these rules) so the double-booking check runs in one transaction.
+    // Direct client writes here are limited to self-service cancellation.
+    match /appointments/{appointmentId} {
+      allow read: if isSignedIn() && (resource.data.clientId == request.auth.uid || isBarber());
+      allow create: if isBarber();
+      allow update: if isBarber() || (
+        isSignedIn()
+        && resource.data.clientId == request.auth.uid
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+      );
+      allow delete: if isBarber();
+    }
+  }
+}

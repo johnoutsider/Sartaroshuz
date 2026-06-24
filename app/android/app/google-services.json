@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "448699691482",
+    "project_id": "sartaroshapp",
+    "storage_bucket": "sartaroshapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:448699691482:android:a9d3ea8cafa6e7b41110e3",
+        "android_client_info": {
+          "package_name": "com.sarthros.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSVrgUzOwjHLwbwfokmsm6W9GfG-EnqVY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
